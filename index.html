@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEXUS :: Hand Gesture Puzzle</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark-mode">
+
+  <!-- ============================ APP ROOT ============================ -->
+  <div id="app">
+
+    <!-- VIDEO + CANVAS STAGE -->
+    <div id="stage">
+      <video id="webcam" autoplay playsinline muted></video>
+      <canvas id="overlay"></canvas>     <!-- hand skeleton + puzzle render -->
+      <canvas id="fx"></canvas>          <!-- particles / scanlines / glow fx -->
+
+      <!-- Corner HUD frame (Iron Man style bracket corners) -->
+      <div class="hud-frame">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+      </div>
+
+      <!-- Top HUD bar -->
+      <header class="hud hud-top">
+        <div class="hud-brand">N E X U S<span>::GESTURE.PUZZLE.OS</span></div>
+        <div class="hud-stats">
+          <div class="stat"><label>FPS</label><span id="fpsVal">0</span></div>
+          <div class="stat"><label>HAND</label><span id="handStatus" class="status-bad">NO SIGNAL</span></div>
+          <div class="stat"><label>TIME</label><span id="timeVal">00:00</span></div>
+          <div class="stat"><label>SCORE</label><span id="scoreVal">0</span></div>
+        </div>
+      </header>
+
+      <!-- Progress ring / bar -->
+      <div class="hud hud-progress">
+        <div class="progress-label">PUZZLE INTEGRITY</div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div class="progress-pct"><span id="progressPct">0</span>%</div>
+      </div>
+
+      <!-- Gesture feedback indicator -->
+      <div id="gestureBadge" class="gesture-badge">— STANDBY —</div>
+
+      <!-- Bottom-left mini controls -->
+      <div class="hud hud-bottom-left">
+        <button id="btnHint" class="btn-ghost">💡 HINT</button>
+        <button id="btnFullscreen" class="btn-ghost">⛶ FULLSCREEN</button>
+        <button id="btnSettings" class="btn-ghost">⚙ SETTINGS</button>
+        <button id="btnTheme" class="btn-ghost">☼ THEME</button>
+      </div>
+
+      <!-- Bottom-right mode/difficulty -->
+      <div class="hud hud-bottom-right">
+        <select id="difficultySelect" class="select-neon">
+          <option value="3">EASY · 3×3</option>
+          <option value="4">MEDIUM · 4×4</option>
+          <option value="5">HARD · 5×5</option>
+          <option value="8">EXPERT · 8×8</option>
+        </select>
+        <label class="upload-btn">
+          📁 UPLOAD IMAGE
+          <input type="file" id="imageUpload" accept="image/*" hidden />
+        </label>
+        <button id="btnShuffle" class="btn-ghost">🔀 SHUFFLE</button>
+      </div>
+
+      <!-- Scanline overlay -->
+      <div class="scanlines"></div>
+      <div class="vignette"></div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div id="settingsPanel" class="panel hidden">
+      <div class="panel-header">SETTINGS <button class="panel-close" data-close="settingsPanel">✕</button></div>
+      <div class="panel-body">
+        <label class="row"><span>Pinch Threshold</span>
+          <input type="range" id="pinchThreshold" min="0.02" max="0.12" step="0.005" value="0.055"></label>
+        <label class="row"><span>Smoothing</span>
+          <input type="range" id="smoothing" min="0" max="0.9" step="0.05" value="0.5"></label>
+        <label class="row"><span>AI Ghost Helper</span>
+          <input type="checkbox" id="aiHelperToggle" checked></label>
+        <label class="row"><span>Sound Effects</span>
+          <input type="checkbox" id="soundToggle" checked></label>
+        <label class="row"><span>Mirror Camera</span>
+          <input type="checkbox" id="mirrorToggle" checked></label>
+        <hr/>
+        <div class="row"><span>Local Leaderboard</span></div>
+        <ol id="leaderboardList" class="leaderboard"></ol>
+        <button id="btnResetProgress" class="btn-ghost danger">RESET SAVE DATA</button>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENT TOAST -->
+    <div id="achievementToast" class="achievement-toast hidden"></div>
+
+    <!-- START OVERLAY -->
+    <div id="startOverlay" class="start-overlay">
+      <div class="start-box">
+        <h1>NEXUS GESTURE PUZZLE</h1>
+        <p>Camera access + MediaPipe Hands required.<br/>Show your hand: <b>PINCH</b> to grab · <b>OPEN PALM</b> to release · <b>FIST</b> to rotate · <b>TWO-HAND PINCH</b> to zoom · <b>SWIPE</b> to change puzzle.</p>
+        <button id="btnStart" class="btn-neon">▶ INITIALIZE SYSTEM</button>
+        <p id="startError" class="error-text"></p>
+      </div>
+    </div>
+
+    <!-- WIN OVERLAY -->
+    <div id="winOverlay" class="win-overlay hidden">
+      <div class="win-box">
+        <h2>PUZZLE SOLVED</h2>
+        <p>Time: <span id="winTime"></span> &nbsp;|&nbsp; Score: <span id="winScore"></span></p>
+        <button id="btnPlayAgain" class="btn-neon">PLAY AGAIN</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================ LIBRARIES ============================ -->
+  <!-- MediaPipe Hands + utils (loaded from CDN; mirrors /mediapipe local folder for offline use) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
